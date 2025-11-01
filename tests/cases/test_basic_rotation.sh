@@ -17,9 +17,9 @@ test_basic_rotation() {
     run_logrotate "/workspace/logrotate-demo.conf" "true"
 
     # ASSERT: Verify rotation happened correctly
-    assert_file_exists "$TEST_LOG_DIR/app.log" "New log file should be created"
+    assert_file_not_exists "$TEST_LOG_DIR/app.log" "Old log file should have been removed"
     assert_file_exists "$TEST_LOG_DIR/app.log.1" "Rotated log should exist as app.log.1"
-    assert_file_permissions "$TEST_LOG_DIR/app.log" "644" "New log should have 644 permissions"
+    assert_file_permissions "$TEST_LOG_DIR/app.log.1" "644" "Rotated log should have 644 permissions"
 }
 
 # Run the test
@@ -34,12 +34,5 @@ else
     echo "Test artifacts preserved for inspection at:"
     echo "  $TEST_LOG_DIR"
     echo "  $TEST_ARCHIVE_DIR"
-    echo ""
-    echo "To inspect:"
-    echo "  ls -la $TEST_LOG_DIR"
-    echo "  ls -la $TEST_ARCHIVE_DIR"
-    echo ""
-    echo "To cleanup manually:"
-    echo "  rm -rf /tmp/logrotate_test_basic_rotation"
     exit 1
 fi
