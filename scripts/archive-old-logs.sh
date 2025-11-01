@@ -6,7 +6,7 @@ set -euo pipefail
 
 LOG_DIR="$1"
 KEEP_COUNT="$2"
-MAX_ARCHIVE="${3:-}"  # Optional: max files to keep in archive
+MAX_ARCHIVE="$3"
 ARCHIVE_DIR="${LOG_DIR}/archive"
 
 # Ensure archive directory exists
