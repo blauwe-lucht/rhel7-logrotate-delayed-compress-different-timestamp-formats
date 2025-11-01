@@ -1,16 +1,16 @@
 #!/bin/bash
-# Test: Basic log rotation functionality
+# Test: Rotation of logfiles without timestamp functionality
 
 source tests/helpers/assertions.sh
 source tests/helpers/test_utils.sh
 
-test_basic_rotation_non_empty_file() {
-    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-    echo "TEST: Basic Log Rotation with non-empty file"
-    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+test_no_timestamp_non_empty_file() {
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo "TEST: Rotation of logfiles without timestamp with non-empty file"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
     # Arrange
-    setup_test_env "basic_rotation_non_empty_file"
+    setup_test_env "no_timestamp_non_empty_file"
     create_test_log "app.log" 100
 
     # Act
@@ -22,13 +22,13 @@ test_basic_rotation_non_empty_file() {
     assert_file_permissions "$TEST_LOG_DIR/app.log-2025-01-01" "644" "Rotated log should have 644 permissions"
 }
 
-test_basic_rotation_empty_file() {
-    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-    echo "TEST: Basic Log Rotation with empty file"
-    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+test_no_timestamp_empty_file() {
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo "TEST: Rotation of logfiles without timestamp with empty file"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
     # Arrange
-    setup_test_env "basic_rotation_empty_file"
+    setup_test_env "no_timestamp_empty_file"
     create_test_log "app.log" 0
 
     # Act
@@ -40,13 +40,13 @@ test_basic_rotation_empty_file() {
     assert_file_permissions "$TEST_LOG_DIR/app.log-2025-01-01" "644" "Rotated log should have 644 permissions"
 }
 
-test_keep_2_logs() {
-    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-    echo "TEST: Basic Log Rotation after 3 rotates"
-    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+test_keep_2_plaintext_logs() {
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo "TEST: Rotation of logfiles without timestamp after 3 rotates"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
     # Arrange
-    setup_test_env "keep_2_logs"
+    setup_test_env "keep_2_plaintext_logs"
     create_test_log "app.log" 100
     run_logrotate 2025-01-02
     touch $TEST_LOG_DIR/app.log
@@ -64,9 +64,9 @@ test_keep_2_logs() {
 }
 
 # Run the tests
-test_basic_rotation_non_empty_file
-test_basic_rotation_empty_file
-test_keep_2_logs
+test_no_timestamp_non_empty_file
+test_no_timestamp_empty_file
+test_keep_2_plaintext_logs
 
 # Print summary and cleanup only on success
 if print_summary; then
