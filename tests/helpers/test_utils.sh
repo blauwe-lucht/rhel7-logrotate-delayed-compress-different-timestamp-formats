@@ -6,10 +6,12 @@ TEST_BASE_DIR=""
 TEST_LOG_DIR=""
 TEST_ARCHIVE_DIR=""
 TEST_STATE_FILE=""
+TEST_NAME=""
 
 # Setup test environment
 setup_test_env() {
     local test_name="${1:-default}"
+    TEST_NAME="$test_name"
 
     # Create directories named after the test
     TEST_BASE_DIR="/tmp/logrotate_test_${test_name}"
@@ -67,14 +69,14 @@ create_test_logs() {
     done
 }
 
-# Run logrotate with test config
+# Run logrotate with test config template
 run_logrotate() {
-    local config_file="$1"
-    local force="${2:-false}"
+    local config_template="/workspace/logrotate-demo.conf.template"
+    local force="${1:-true}"
 
-    # Copy config to a root-owned location to satisfy logrotate's security checks
-    local root_config="/tmp/logrotate_config_$(basename $config_file)"
-    cp "$config_file" "$root_config"
+    # Create config from template, substituting __TEST_NAME__ with the test name from setup
+    local root_config="/tmp/logrotate_config_${TEST_NAME}.conf"
+    sed "s/__TEST_NAME__/${TEST_NAME}/g" "$config_template" > "$root_config"
     chown root:root "$root_config"
 
     local force_flag=""
