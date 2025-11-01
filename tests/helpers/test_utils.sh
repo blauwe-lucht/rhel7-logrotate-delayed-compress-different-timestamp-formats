@@ -1,16 +1,25 @@
 #!/bin/bash
 # Test utilities for logrotate TDD
 
-# Test directories
-TEST_LOG_DIR="/tmp/logrotate_test/logs"
-TEST_ARCHIVE_DIR="/tmp/logrotate_test/archive"
-TEST_STATE_FILE="/tmp/logrotate_test/state"
+# Test directories - will be set by setup_test_env based on test name
+TEST_BASE_DIR=""
+TEST_LOG_DIR=""
+TEST_ARCHIVE_DIR=""
+TEST_STATE_FILE=""
 
 # Setup test environment
 setup_test_env() {
+    local test_name="${1:-default}"
+
+    # Create directories named after the test
+    TEST_BASE_DIR="/tmp/logrotate_test_${test_name}"
+    TEST_LOG_DIR="${TEST_BASE_DIR}/logs"
+    TEST_ARCHIVE_DIR="${TEST_BASE_DIR}/archive"
+    TEST_STATE_FILE="${TEST_BASE_DIR}/state"
+
     echo "Setting up test environment..."
 
-    # Clean up any previous test runs
+    # Clean up previous run of this specific test
     teardown_test_env 2>/dev/null || true
 
     # Create test directories
@@ -28,8 +37,8 @@ setup_test_env() {
 
 # Teardown test environment
 teardown_test_env() {
-    if [ -d "/tmp/logrotate_test" ]; then
-        rm -rf /tmp/logrotate_test
+    if [ -n "$TEST_BASE_DIR" ] && [ -d "$TEST_BASE_DIR" ]; then
+        rm -rf "$TEST_BASE_DIR"
     fi
 }
 

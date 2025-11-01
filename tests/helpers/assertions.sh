@@ -7,26 +7,26 @@ RED='\033[0;31m'
 YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
-# Test counters
-TESTS_RUN=0
-TESTS_PASSED=0
-TESTS_FAILED=0
+# Assertion counters
+ASSERTIONS_RUN=0
+ASSERTIONS_PASSED=0
+ASSERTIONS_FAILED=0
 
 # Assert that a file exists
 assert_file_exists() {
     local file="$1"
     local message="${2:-File should exist: $file}"
 
-    TESTS_RUN=$((TESTS_RUN + 1))
+    ASSERTIONS_RUN=$((ASSERTIONS_RUN + 1))
 
     if [ -f "$file" ]; then
         echo -e "${GREEN}✓${NC} PASS: $message"
-        TESTS_PASSED=$((TESTS_PASSED + 1))
+        ASSERTIONS_PASSED=$((ASSERTIONS_PASSED + 1))
         return 0
     else
         echo -e "${RED}✗${NC} FAIL: $message"
         echo -e "  Expected file to exist: $file"
-        TESTS_FAILED=$((TESTS_FAILED + 1))
+        ASSERTIONS_FAILED=$((ASSERTIONS_FAILED + 1))
         return 1
     fi
 }
@@ -36,16 +36,16 @@ assert_file_not_exists() {
     local file="$1"
     local message="${2:-File should not exist: $file}"
 
-    TESTS_RUN=$((TESTS_RUN + 1))
+    ASSERTIONS_RUN=$((ASSERTIONS_RUN + 1))
 
     if [ ! -f "$file" ]; then
         echo -e "${GREEN}✓${NC} PASS: $message"
-        TESTS_PASSED=$((TESTS_PASSED + 1))
+        ASSERTIONS_PASSED=$((ASSERTIONS_PASSED + 1))
         return 0
     else
         echo -e "${RED}✗${NC} FAIL: $message"
         echo -e "  Expected file to not exist: $file"
-        TESTS_FAILED=$((TESTS_FAILED + 1))
+        ASSERTIONS_FAILED=$((ASSERTIONS_FAILED + 1))
         return 1
     fi
 }
@@ -55,16 +55,16 @@ assert_file_compressed() {
     local file="$1"
     local message="${2:-File should be compressed: $file}"
 
-    TESTS_RUN=$((TESTS_RUN + 1))
+    ASSERTIONS_RUN=$((ASSERTIONS_RUN + 1))
 
     if [ -f "$file" ] && file "$file" | grep -q "gzip compressed"; then
         echo -e "${GREEN}✓${NC} PASS: $message"
-        TESTS_PASSED=$((TESTS_PASSED + 1))
+        ASSERTIONS_PASSED=$((ASSERTIONS_PASSED + 1))
         return 0
     else
         echo -e "${RED}✗${NC} FAIL: $message"
         echo -e "  Expected file to be gzip compressed: $file"
-        TESTS_FAILED=$((TESTS_FAILED + 1))
+        ASSERTIONS_FAILED=$((ASSERTIONS_FAILED + 1))
         return 1
     fi
 }
@@ -76,19 +76,19 @@ assert_file_count() {
     local expected_count="$3"
     local message="${4:-File count should be $expected_count}"
 
-    TESTS_RUN=$((TESTS_RUN + 1))
+    ASSERTIONS_RUN=$((ASSERTIONS_RUN + 1))
 
     local actual_count=$(find "$directory" -maxdepth 1 -name "$pattern" -type f | wc -l)
 
     if [ "$actual_count" -eq "$expected_count" ]; then
         echo -e "${GREEN}✓${NC} PASS: $message"
-        TESTS_PASSED=$((TESTS_PASSED + 1))
+        ASSERTIONS_PASSED=$((ASSERTIONS_PASSED + 1))
         return 0
     else
         echo -e "${RED}✗${NC} FAIL: $message"
         echo -e "  Expected: $expected_count files, Got: $actual_count files"
         echo -e "  Pattern: $pattern in $directory"
-        TESTS_FAILED=$((TESTS_FAILED + 1))
+        ASSERTIONS_FAILED=$((ASSERTIONS_FAILED + 1))
         return 1
     fi
 }
@@ -99,12 +99,12 @@ assert_file_permissions() {
     local expected_perms="$2"
     local message="${3:-File should have permissions $expected_perms: $file}"
 
-    TESTS_RUN=$((TESTS_RUN + 1))
+    ASSERTIONS_RUN=$((ASSERTIONS_RUN + 1))
 
     if [ ! -f "$file" ]; then
         echo -e "${RED}✗${NC} FAIL: $message"
         echo -e "  File does not exist: $file"
-        TESTS_FAILED=$((TESTS_FAILED + 1))
+        ASSERTIONS_FAILED=$((ASSERTIONS_FAILED + 1))
         return 1
     fi
 
@@ -112,12 +112,12 @@ assert_file_permissions() {
 
     if [ "$actual_perms" = "$expected_perms" ]; then
         echo -e "${GREEN}✓${NC} PASS: $message"
-        TESTS_PASSED=$((TESTS_PASSED + 1))
+        ASSERTIONS_PASSED=$((ASSERTIONS_PASSED + 1))
         return 0
     else
         echo -e "${RED}✗${NC} FAIL: $message"
         echo -e "  Expected: $expected_perms, Got: $actual_perms"
-        TESTS_FAILED=$((TESTS_FAILED + 1))
+        ASSERTIONS_FAILED=$((ASSERTIONS_FAILED + 1))
         return 1
     fi
 }
@@ -128,16 +128,16 @@ assert_file_contains() {
     local text="$2"
     local message="${3:-File should contain text: $text}"
 
-    TESTS_RUN=$((TESTS_RUN + 1))
+    ASSERTIONS_RUN=$((ASSERTIONS_RUN + 1))
 
     if [ -f "$file" ] && grep -q "$text" "$file"; then
         echo -e "${GREEN}✓${NC} PASS: $message"
-        TESTS_PASSED=$((TESTS_PASSED + 1))
+        ASSERTIONS_PASSED=$((ASSERTIONS_PASSED + 1))
         return 0
     else
         echo -e "${RED}✗${NC} FAIL: $message"
         echo -e "  Expected file to contain: $text"
-        TESTS_FAILED=$((TESTS_FAILED + 1))
+        ASSERTIONS_FAILED=$((ASSERTIONS_FAILED + 1))
         return 1
     fi
 }
@@ -148,17 +148,17 @@ assert_equals() {
     local expected="$2"
     local message="${3:-Values should be equal}"
 
-    TESTS_RUN=$((TESTS_RUN + 1))
+    ASSERTIONS_RUN=$((ASSERTIONS_RUN + 1))
 
     if [ "$actual" = "$expected" ]; then
         echo -e "${GREEN}✓${NC} PASS: $message"
-        TESTS_PASSED=$((TESTS_PASSED + 1))
+        ASSERTIONS_PASSED=$((ASSERTIONS_PASSED + 1))
         return 0
     else
         echo -e "${RED}✗${NC} FAIL: $message"
         echo -e "  Expected: $expected"
         echo -e "  Got: $actual"
-        TESTS_FAILED=$((TESTS_FAILED + 1))
+        ASSERTIONS_FAILED=$((ASSERTIONS_FAILED + 1))
         return 1
     fi
 }
@@ -169,11 +169,11 @@ print_summary() {
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     echo "Test Summary:"
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-    echo "Total Tests: $TESTS_RUN"
-    echo -e "${GREEN}Passed: $TESTS_PASSED${NC}"
+    echo "Total Assertions: $ASSERTIONS_RUN"
+    echo -e "${GREEN}Passed: $ASSERTIONS_PASSED${NC}"
 
-    if [ $TESTS_FAILED -gt 0 ]; then
-        echo -e "${RED}Failed: $TESTS_FAILED${NC}"
+    if [ $ASSERTIONS_FAILED -gt 0 ]; then
+        echo -e "${RED}Failed: $ASSERTIONS_FAILED${NC}"
         echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
         return 1
     else
