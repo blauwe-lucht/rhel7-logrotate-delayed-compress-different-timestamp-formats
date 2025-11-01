@@ -60,7 +60,7 @@ test_keep_2_logs() {
     assert_file_not_exists "$TEST_LOG_DIR/app.log-2025-01-01" "app.log-2025-01-01 should not exist"
     assert_file_exists "$TEST_LOG_DIR/app.log-2025-01-02" "app.log-2025-01-02 should exist"
     assert_file_exists "$TEST_LOG_DIR/app.log-2025-01-03" "app.log-2025-01-03 should exist"
-    # assert_file_exists "$TEST_ARCHIVE_DIR/app.log.3.gz" "app.log.3.gz should exist"
+    assert_file_exists "$TEST_ARCHIVE_DIR/app.log-2025-01-01.gz" "app.log-2025-01-01.gz should exist"
 }
 
 # Run the tests

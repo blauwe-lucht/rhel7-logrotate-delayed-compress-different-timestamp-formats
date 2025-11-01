@@ -1,0 +1,42 @@
+#!/bin/bash
+# Postrotate script to compress and move old logs to archive
+# Usage: archive-old-logs.sh <log_dir> <keep_count>
+
+set -euo pipefail
+
+LOG_DIR="$1"
+KEEP_COUNT="$2"
+ARCHIVE_DIR="${LOG_DIR}/archive"
+
+# Ensure archive directory exists
+mkdir -p "$ARCHIVE_DIR"
+
+# Find all rotated logs with date extension (e.g., app.log-2025-01-01)
+# Sort them by date (oldest first)
+cd "$LOG_DIR" || exit 1
+
+for log_pattern in *.log-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]; do
+    [ -e "$log_pattern" ] || continue  # Handle case where no files match
+
+    # Get base name (without date)
+    base_name="${log_pattern%-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]}"
+
+    # Find all dated versions of this log
+    rotated_files=($(ls -1 "${base_name}"-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] 2>/dev/null | sort -r))
+
+    # If we have more than KEEP_COUNT files, move oldest to archive
+    total=${#rotated_files[@]}
+    if [ "$total" -gt "$KEEP_COUNT" ]; then
+        # Calculate how many to archive
+        to_archive=$((total - KEEP_COUNT))
+
+        # Get the files to archive (oldest ones, at the end of reversed sorted array)
+        for ((i=total-1; i>=total-to_archive; i--)); do
+            old_file="${rotated_files[$i]}"
+
+            # Compress and move to archive
+            gzip -c "$old_file" > "$ARCHIVE_DIR/${old_file}.gz"
+            rm -f "$old_file"
+        done
+    fi
+done

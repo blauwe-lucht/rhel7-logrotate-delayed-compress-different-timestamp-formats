@@ -17,4 +17,9 @@
     dateext
     dateformat -%Y-%m-%d
     dateyesterday
+
+    # After rotation, compress and archive old logs
+    postrotate
+        /workspace/scripts/archive-old-logs.sh /tmp/logrotate_test___TEST_NAME__/logs 2
+    endscript
 }

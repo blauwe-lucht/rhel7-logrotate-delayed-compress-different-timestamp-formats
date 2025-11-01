@@ -16,7 +16,7 @@ setup_test_env() {
     # Create directories named after the test
     TEST_BASE_DIR="/tmp/logrotate_test_${test_name}"
     TEST_LOG_DIR="${TEST_BASE_DIR}/logs"
-    TEST_ARCHIVE_DIR="${TEST_BASE_DIR}/archive"
+    TEST_ARCHIVE_DIR="${TEST_LOG_DIR}/archive"
     TEST_STATE_FILE="${TEST_BASE_DIR}/state"
 
     echo "Setting up test environment..."
