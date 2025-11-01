@@ -1,0 +1,17 @@
+# Test artifacts
+/tmp/logrotate_test/
+
+# Log files
+*.log
+*.log.*
+*.gz
+
+# Logrotate state files
+logrotate.status
+
+# IDE
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,125 @@
+#!/bin/bash
+# Test utilities for logrotate TDD
+
+# Test directories
+TEST_LOG_DIR="/tmp/logrotate_test/logs"
+TEST_ARCHIVE_DIR="/tmp/logrotate_test/archive"
+TEST_STATE_FILE="/tmp/logrotate_test/state"
+
+# Setup test environment
+setup_test_env() {
+    echo "Setting up test environment..."
+
+    # Clean up any previous test runs
+    teardown_test_env 2>/dev/null || true
+
+    # Create test directories
+    mkdir -p "$TEST_LOG_DIR"
+    mkdir -p "$TEST_ARCHIVE_DIR"
+
+    # Create empty state file
+    touch "$TEST_STATE_FILE"
+
+    echo "Test environment ready:"
+    echo "  Log dir: $TEST_LOG_DIR"
+    echo "  Archive dir: $TEST_ARCHIVE_DIR"
+    echo ""
+}
+
+# Teardown test environment
+teardown_test_env() {
+    if [ -d "/tmp/logrotate_test" ]; then
+        rm -rf /tmp/logrotate_test
+    fi
+}
+
+# Create a test log file with content
+create_test_log() {
+    local filename="$1"
+    local num_lines="${2:-100}"
+
+    local filepath="$TEST_LOG_DIR/$filename"
+
+    for i in $(seq 1 "$num_lines"); do
+        echo "$(date '+%Y-%m-%d %H:%M:%S') - Log entry $i" >> "$filepath"
+    done
+
+    echo "Created test log: $filepath ($num_lines lines)"
+}
+
+# Create multiple test logs
+create_test_logs() {
+    local base_name="$1"
+    local count="${2:-5}"
+    local lines_per_file="${3:-50}"
+
+    for i in $(seq 1 "$count"); do
+        create_test_log "${base_name}${i}.log" "$lines_per_file"
+    done
+}
+
+# Run logrotate with test config
+run_logrotate() {
+    local config_file="$1"
+    local force="${2:-false}"
+
+    local force_flag=""
+    if [ "$force" = "true" ]; then
+        force_flag="-f"
+    fi
+
+    # Run logrotate
+    logrotate $force_flag -s "$TEST_STATE_FILE" "$config_file"
+    local exit_code=$?
+
+    if [ $exit_code -ne 0 ]; then
+        echo "Warning: logrotate exited with code $exit_code"
+    fi
+
+    return $exit_code
+}
+
+# Simulate time passing by modifying file timestamps
+age_file() {
+    local file="$1"
+    local days_ago="$2"
+
+    if [ -f "$file" ]; then
+        touch -d "$days_ago days ago" "$file"
+    fi
+}
+
+# List files in test directories (for debugging)
+list_test_files() {
+    echo "Files in test directories:"
+    echo ""
+    echo "Log directory ($TEST_LOG_DIR):"
+    ls -lh "$TEST_LOG_DIR" 2>/dev/null || echo "  (empty)"
+    echo ""
+    echo "Archive directory ($TEST_ARCHIVE_DIR):"
+    ls -lh "$TEST_ARCHIVE_DIR" 2>/dev/null || echo "  (empty)"
+    echo ""
+}
+
+# Get file size in bytes
+get_file_size() {
+    local file="$1"
+    if [ -f "$file" ]; then
+        stat -c '%s' "$file"
+    else
+        echo "0"
+    fi
+}
+
+# Create a large test file (for size-based rotation testing)
+create_large_test_log() {
+    local filename="$1"
+    local size_mb="${2:-10}"
+
+    local filepath="$TEST_LOG_DIR/$filename"
+
+    # Create file of specified size
+    dd if=/dev/zero of="$filepath" bs=1M count="$size_mb" 2>/dev/null
+
+    echo "Created large test log: $filepath (${size_mb}MB)"
+}
