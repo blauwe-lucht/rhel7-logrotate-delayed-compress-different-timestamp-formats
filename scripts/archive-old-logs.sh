@@ -1,11 +1,12 @@
 #!/bin/bash
 # Postrotate script to compress and move old logs to archive
-# Usage: archive-old-logs.sh <log_dir> <keep_count>
+# Usage: archive-old-logs.sh <log_dir> <keep_count> <max_archive>
 
 set -euo pipefail
 
 LOG_DIR="$1"
 KEEP_COUNT="$2"
+MAX_ARCHIVE="${3:-}"  # Optional: max files to keep in archive
 ARCHIVE_DIR="${LOG_DIR}/archive"
 
 # Ensure archive directory exists
@@ -40,3 +41,28 @@ for log_pattern in *.log-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]; do
         done
     fi
 done
+
+# Clean up old files in archive if MAX_ARCHIVE is set
+if [ -n "$MAX_ARCHIVE" ] && [ "$MAX_ARCHIVE" -gt 0 ]; then
+    cd "$ARCHIVE_DIR" || exit 0
+
+    # Find all compressed log files, grouped by base name
+    for archive_pattern in *.log-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].gz; do
+        [ -e "$archive_pattern" ] || continue  # Handle case where no files match
+
+        # Get base name (without date and .gz)
+        base_name="${archive_pattern%.log-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].gz}"
+
+        # Find all archived versions of this log (sorted newest first)
+        archived_files=($(ls -1 "${base_name}".log-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].gz 2>/dev/null | sort -r))
+
+        total_archived=${#archived_files[@]}
+
+        # Delete oldest files if we exceed MAX_ARCHIVE
+        if [ "$total_archived" -gt "$MAX_ARCHIVE" ]; then
+            for ((i=MAX_ARCHIVE; i<total_archived; i++)); do
+                rm -f "${archived_files[$i]}"
+            done
+        fi
+    done
+fi
