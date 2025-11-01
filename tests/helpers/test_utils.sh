@@ -51,6 +51,7 @@ create_test_log() {
 
     local filepath="$TEST_LOG_DIR/$filename"
 
+    touch $filepath
     for i in $(seq 1 "$num_lines"); do
         echo "$(date '+%Y-%m-%d %H:%M:%S') - Log entry $i" >> "$filepath"
     done
