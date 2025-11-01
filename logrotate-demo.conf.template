@@ -33,7 +33,7 @@
 /tmp/logrotate_test___TEST_NAME__/logs/timestamped/*.log {
     firstaction
         # archive-old-logs.sh params: <log_dir> <keep_count> <max_archive>
-        /workspace/scripts/archive-old-logs.sh /tmp/logrotate_test___TEST_NAME__/logs/timestamped 2 10
+        /workspace/scripts/archive-old-logs.sh /tmp/logrotate_test___TEST_NAME__/logs/timestamped 2 3
         echo "Preventing further processing by exit code 1 (this is by design), you can ignore 'error running first action script'"
         exit 1
     endscript
