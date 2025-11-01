@@ -73,7 +73,8 @@ create_test_logs() {
 # Run logrotate with test config template
 run_logrotate() {
     local config_template="/workspace/logrotate-demo.conf.template"
-    local force="${1:-true}"
+    local fake_date="${1:-}"  # Optional: date to fake (e.g., "2025-11-01")
+    local force="${2:-true}"
 
     # Create config from template, substituting __TEST_NAME__ with the test name from setup
     local root_config="/tmp/logrotate_config_${TEST_NAME}.conf"
@@ -85,8 +86,20 @@ run_logrotate() {
         force_flag="-f"
     fi
 
+    # Build logrotate command
+    local cmd="logrotate $force_flag -v -s $TEST_STATE_FILE $root_config"
+
+    # Run with faketime if date specified
+    if [ -n "$fake_date" ]; then
+        if ! command -v faketime &> /dev/null; then
+            echo "ERROR: faketime not installed. Install with: yum install libfaketime"
+            return 1
+        fi
+        cmd="faketime '$fake_date' $cmd"
+    fi
+
     # Run logrotate
-    logrotate $force_flag -v -s "$TEST_STATE_FILE" "$root_config"
+    eval $cmd
     local exit_code=$?
 
     # Cleanup temp config

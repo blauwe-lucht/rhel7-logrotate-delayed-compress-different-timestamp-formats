@@ -12,4 +12,9 @@
 
     # Rotate even if empty
     ifempty
+
+    # Use date-based naming for rotated files
+    dateext
+    dateformat -%Y-%m-%d
+    dateyesterday
 }
