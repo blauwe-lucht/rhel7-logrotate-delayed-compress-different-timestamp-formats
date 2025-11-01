@@ -1,8 +1,8 @@
 # Logrotate configuration template - this is our "production code"
 
 /tmp/logrotate_test___TEST_NAME__/logs/*.log {
-    # Keep 7 plaintext rotated logs
-    rotate 7
+    # Keep 2 plaintext rotated logs (let's keep it simple for this demo)
+    rotate 2
 
     # Don't error if log file is missing
     missingok
