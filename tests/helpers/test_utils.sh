@@ -72,14 +72,22 @@ run_logrotate() {
     local config_file="$1"
     local force="${2:-false}"
 
+    # Copy config to a root-owned location to satisfy logrotate's security checks
+    local root_config="/tmp/logrotate_config_$(basename $config_file)"
+    cp "$config_file" "$root_config"
+    chown root:root "$root_config"
+
     local force_flag=""
     if [ "$force" = "true" ]; then
         force_flag="-f"
     fi
 
     # Run logrotate
-    logrotate $force_flag -s "$TEST_STATE_FILE" "$config_file"
+    logrotate $force_flag -v -s "$TEST_STATE_FILE" "$root_config"
     local exit_code=$?
+
+    # Cleanup temp config
+    rm -f "$root_config"
 
     if [ $exit_code -ne 0 ]; then
         echo "Warning: logrotate exited with code $exit_code"
