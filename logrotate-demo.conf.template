@@ -1,9 +1,8 @@
 # Logrotate configuration template - this is our "production code"
-# __TEST_NAME__ will be replaced with the specific test name
 
 /tmp/logrotate_test___TEST_NAME__/logs/*.log {
-    # Keep 4 rotated logs
-    rotate 4
+    # Keep 7 plaintext rotated logs
+    rotate 7
 
     # Don't error if log file is missing
     missingok
