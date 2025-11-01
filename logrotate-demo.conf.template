@@ -1,5 +1,7 @@
 # Logrotate configuration template - templated so each test will be rotated in isolation
 
+# Block 1: Regular logs (logrotate adds timestamps)
+# Only matches files in the main logs/ directory
 /tmp/logrotate_test___TEST_NAME__/logs/*.log {
     # Keep 2 plaintext rotated logs (let's keep it simple for this demo)
     rotate 2
@@ -23,5 +25,16 @@
     postrotate
         # Keep 3 archive files (to keep it simple, but different from # of plaintext log files)
         /workspace/scripts/archive-old-logs.sh /tmp/logrotate_test___TEST_NAME__/logs 2 3
+    endscript
+}
+
+# Block 2: App-timestamped logs (multiple formats supported)
+# Logrotate orchestrates, script does the work
+/tmp/logrotate_test___TEST_NAME__/logs/timestamped/*.log {
+    firstaction
+        # archive-old-logs.sh params: <log_dir> <keep_count> <max_archive>
+        /workspace/scripts/archive-old-logs.sh /tmp/logrotate_test___TEST_NAME__/logs/timestamped 2 10
+        echo "Preventing further processing by exit code 1 (this is by design), you can ignore 'error running first action script'"
+        exit 1
     endscript
 }

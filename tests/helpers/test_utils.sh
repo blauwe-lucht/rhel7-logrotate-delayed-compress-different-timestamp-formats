@@ -4,6 +4,7 @@
 # Test directories - will be set by setup_test_env based on test name
 TEST_BASE_DIR=""
 TEST_LOG_DIR=""
+TEST_TIMESTAMPED_LOG_DIR=""
 TEST_ARCHIVE_DIR=""
 TEST_STATE_FILE=""
 TEST_NAME=""
@@ -16,6 +17,7 @@ setup_test_env() {
     # Create directories named after the test
     TEST_BASE_DIR="/tmp/logrotate_test_${test_name}"
     TEST_LOG_DIR="${TEST_BASE_DIR}/logs"
+    TEST_TIMESTAMPED_LOG_DIR="${TEST_LOG_DIR}/timestamped"
     TEST_ARCHIVE_DIR="${TEST_LOG_DIR}/archive"
     TEST_STATE_FILE="${TEST_BASE_DIR}/state"
 
@@ -26,6 +28,7 @@ setup_test_env() {
 
     # Create test directories
     mkdir -p "$TEST_LOG_DIR"
+    mkdir -p "$TEST_TIMESTAMPED_LOG_DIR"
     mkdir -p "$TEST_ARCHIVE_DIR"
 
     # Create empty state file

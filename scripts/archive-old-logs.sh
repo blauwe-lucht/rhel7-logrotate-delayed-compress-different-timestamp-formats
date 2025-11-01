@@ -4,6 +4,8 @@
 
 set -euo pipefail
 
+echo "Running archive-old-logs.sh..."
+
 LOG_DIR="$1"
 KEEP_COUNT="$2"
 MAX_ARCHIVE="$3"
@@ -12,27 +14,26 @@ ARCHIVE_DIR="${LOG_DIR}/archive"
 # Ensure archive directory exists
 mkdir -p "$ARCHIVE_DIR"
 
-# Find all rotated logs with date extension (e.g., app.log-2025-01-01)
-# Sort them by date (oldest first)
 cd "$LOG_DIR" || exit 1
 
-for log_pattern in *.log-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]; do
-    [ -e "$log_pattern" ] || continue  # Handle case where no files match
+# Date pattern for logrotate-timestamped files (YYYY-MM-DD)
+date_pattern="[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]"
 
-    # Get base name (without date)
-    base_name="${log_pattern%-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]}"
+# Find all rotated logs with date extension (e.g., app.log-2025-01-01)
+for log_pattern in *.log-${date_pattern}; do
+    [ -e "$log_pattern" ] || continue
 
-    # Find all dated versions of this log
-    rotated_files=($(ls -1 "${base_name}"-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] 2>/dev/null | sort -r))
+    # Get base name (without date suffix)
+    base_name="${log_pattern%.log-*}"
+
+    # Find all dated versions of this log (sorted newest first)
+    rotated_files=($(ls -1t "${base_name}".log-${date_pattern} 2>/dev/null))
 
     # If we have more than KEEP_COUNT files, move oldest to archive
     total=${#rotated_files[@]}
     if [ "$total" -gt "$KEEP_COUNT" ]; then
-        # Calculate how many to archive
-        to_archive=$((total - KEEP_COUNT))
-
-        # Get the files to archive (oldest ones, at the end of reversed sorted array)
-        for ((i=total-1; i>=total-to_archive; i--)); do
+        # Archive files beyond KEEP_COUNT (oldest at end of array)
+        for ((i=KEEP_COUNT; i<total; i++)); do
             old_file="${rotated_files[$i]}"
 
             # Compress and move to archive
@@ -47,14 +48,14 @@ if [ -n "$MAX_ARCHIVE" ] && [ "$MAX_ARCHIVE" -gt 0 ]; then
     cd "$ARCHIVE_DIR" || exit 0
 
     # Find all compressed log files, grouped by base name
-    for archive_pattern in *.log-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].gz; do
-        [ -e "$archive_pattern" ] || continue  # Handle case where no files match
+    for archive_pattern in *.log-${date_pattern}.gz; do
+        [ -e "$archive_pattern" ] || continue
 
         # Get base name (without date and .gz)
-        base_name="${archive_pattern%.log-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].gz}"
+        base_name="${archive_pattern%.log-*}"
 
         # Find all archived versions of this log (sorted newest first)
-        archived_files=($(ls -1 "${base_name}".log-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].gz 2>/dev/null | sort -r))
+        archived_files=($(ls -1t "${base_name}".log-${date_pattern}.gz 2>/dev/null))
 
         total_archived=${#archived_files[@]}
 
